@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حركة حسين خيرالدين</title>
+    <!-- تضمين Tailwind CSS لتصميم سهل وجميل -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* تعريف الخط "Inter" */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow: hidden; /* لمنع أشرطة التمرير عند حركة الاسم */
+        }
+        #pi-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #f0f9ff; /* لون خلفية فاتح */
+        }
+        #moving-pi-symbol { /* تم تغيير المعرف ليبقى متسقًا مع JS */
+            position: absolute;
+            font-size: 4rem; /* حجم مناسب للاسم الطويل */
+            font-weight: bold;
+            color: #0c4a6e; /* لون أزرق داكن للاسم */
+            text-shadow: 4px 4px 8px rgba(0, 0, 0, 0.2); /* ظل النص */
+            transition: transform 0.05s linear; /* انتقال سلس للحركة */
+            border-radius: 1rem; /* حواف مستديرة للعنصر */
+            padding: 1rem 2rem; /* مسافة داخلية أكبر */
+            background-color: #e0f2fe; /* خلفية خفيفة للاسم */
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1); /* ظل خفيف للعنصر */
+            white-space: nowrap; /* منع النص من الالتفاف */
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center h-screen w-screen">
+    <div id="pi-container">
+        <div id="moving-pi-symbol" class="rounded-xl">
+            حسين خيرالدين
+        </div>
+    </div>
+
+    <script>
+        // الحصول على عنصر الاسم
+        const piSymbol = document.getElementById('moving-pi-symbol');
+        // الحصول على حاوية الاسم
+        const piContainer = document.getElementById('pi-container');
+
+        // تعريف المتغيرات للحركة
+        let posX = 0; // الموضع الأفقي الأولي
+        let posY = 0; // الموضع العمودي الأولي
+        let speedX = 1; // سرعة الحركة الأفقية
+        let speedY = 2; // سرعة الحركة العمودية
+
+        // دالة تحديث الحركة
+        function animatePi() {
+            // الحصول على أبعاد الحاوية
+            const containerWidth = piContainer.offsetWidth;
+            const containerHeight = piContainer.offsetHeight;
+
+            // الحصول على الأبعاد الفعلية للعنصر المتحرك
+            const symbolWidth = piSymbol.offsetWidth;
+            const symbolHeight = piSymbol.offsetHeight;
+
+            // تحديث الموضع
+            posX += speedX;
+            posY += speedY;
+
+            // التحقق من الاصطدام بالحواف الأفقية
+            if (posX + symbolWidth > containerWidth || posX < 0) {
+                speedX *= -1; // عكس الاتجاه الأفقي
+                // ضبط الموضع لمنع الالتصاق بالحافة
+                if (posX + symbolWidth > containerWidth) posX = containerWidth - symbolWidth;
+                if (posX < 0) posX = 0;
+            }
+
+            // التحقق من الاصطدام بالحواف العمودية
+            if (posY + symbolHeight > containerHeight || posY < 0) {
+                speedY *= -1; // عكس الاتجاه العمودي
+                // ضبط الموضع لمنع الالتصاق بالحافة
+                if (posY + symbolHeight > containerHeight) posY = containerHeight - symbolHeight;
+                if (posY < 0) posY = 0;
+            }
+
+            // تطبيق التحويل على العنصر
+            piSymbol.style.transform = `translate(${posX}px, ${posY}px)`;
+
+            // طلب الإطار التالي للرسوم المتحركة
+            requestAnimationFrame(animatePi);
+        }
+
+        // بدء الرسوم المتحركة عند تحميل النافذة
+        window.onload = function() {
+            // الحصول على الأبعاد الفعلية للعنصر بعد تحميله
+            const symbolWidth = piSymbol.offsetWidth;
+            const symbolHeight = piSymbol.offsetHeight;
+
+            // تعيين الموضع الأولي للاسم في المنتصف
+            const initialX = (piContainer.offsetWidth - symbolWidth) / 2;
+            const initialY = (piContainer.offsetHeight - symbolHeight) / 2;
+            piSymbol.style.transform = `translate(${initialX}px, ${initialY}px)`;
+            posX = initialX;
+            posY = initialY;
+
+            animatePi(); // بدء الرسوم المتحركة
+        };
+
+        // تحديث الموضع عند تغيير حجم النافذة لضمان الاستجابة
+        window.onresize = function() {
+            // إعادة حساب الموضع لضمان بقاء الاسم داخل الحدود
+            const containerWidth = piContainer.offsetWidth;
+            const containerHeight = piContainer.offsetHeight;
+            const symbolWidth = piSymbol.offsetWidth;
+            const symbolHeight = piSymbol.offsetHeight;
+
+            if (posX + symbolWidth > containerWidth) posX = containerWidth - symbolWidth;
+            if (posX < 0) posX = 0;
+
+            if (posY + symbolHeight > containerHeight) posY = containerHeight - symbolHeight;
+            if (posY < 0) posY = 0;
+
+            piSymbol.style.transform = `translate(${posX}px, ${posY}px)`;
+        };
+    </script>
+</body>
+</html>
